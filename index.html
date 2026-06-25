@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoIrriga - Irrigação Sustentável</title>
+    <style>
+        /* --- ESTILIZAÇÃO (CSS) --- */
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --accent: #0288d1;
+            --background: #f1f8e9;
+            --text: #263238;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #546e7a;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cfd8dc;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-light);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+            display: none;
+            text-align: center;
+        }
+
+        .result-box h3 {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .water-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+
+        .tip {
+            font-style: italic;
+            font-size: 0.95rem;
+            color: #37474f;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EcoIrriga 🌾</h1>
+        <p>Agro forte, futuro sustentável: Equilíbrio na ponta dos dedos</p>
+    </header>
+
+    <div class="container">
+        <div class="form-group">
+            <label for="cultura">Selecione a Cultura:</label>
+            <select id="cultura">
+                <option value="5">Hortaliças (Alface/Tomate) - Requer mais água</option>
+                <option value="4">Milho - Consumo moderado</option>
+                <option value="3">Soja - Resistente</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="clima">Como está o clima hoje?</label>
+            <select id="clima">
+                <option value="1.2">Ensolarado e Quente (Alta evaporação)</option>
+                <option value="1.0">Nublado / AMeno</option>
+                <option value="0.3">Chuvoso (Aproveite a água da chuva)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="area">Área do Plantio (em metros quadrados - m²):</label>
+            <input type="number" id="area" placeholder="Ex: 50" min="1" required>
+        </div>
+
+        <button onclick="calcularIrrigacao()">Calcular Irrigação Ideal</button>
+
+        <div class="result-box" id="resultado">
+            <h3>Necessidade de Água Estimada</h3>
+            <div class="water-value" id="litros-total">0 Litros</div>
+            <p id="DicaClima" class="tip"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA DA APLICAÇÃO (JAVASCRIPT) ---
+        function calcularIrrigacao() {
+            // Captura os valores inseridos pelo usuário
+            const fatorCultura = parseFloat(document.getElementById('cultura').value);
+            const fatorClima = parseFloat(document.getElementById('clima').value);
+            const area = parseFloat(document.getElementById('area').value);
+
+            // Validação simples para evitar campos vazios ou negativos
+            if (isNaN(area) || area <= 0) {
+                alert("Por favor, insira uma área válida maior que zero.");
+                return;
+            }
+
+            /* Fórmula matemática simples para o simulador:
+               Litros = Área (m²) * Fator da Cultura * Fator do Clima
+            */
+            const litrosNecessarios = area * fatorCultura * fatorClima;
+
+            // Atualiza os elementos na tela com os resultados obtidos
+            document.getElementById('litros-total').innerText = `${litrosNecessarios.toFixed(1)} Litros`;
+            
+            // Lógica de dicas baseada no clima selecionado
+            let dica = "";
+            if (fatorClima === 0.3) {
+                dica = "🌧️ Ótimo momento para reduzir a irrigação artificial! Deixe a chuva agir e economize seus reservatórios.";
+            } else if (fatorClima === 1.2) {
+                dica = "☀️ Evite irrigar nas horas mais quentes do dia (entre 10h e 16h) para reduzir a perda de água por evaporação.";
+            } else {
+                dica = "🌤️ O clima está equilibrado. Mantenha a irrigação constante preferencialmente no início da manhã ou fim da tarde.";
+            }
+
+            document.getElementById('DicaClima').innerText = dica;
+
+            // Mostra a caixa de resultado com um efeito visual simples
+            document.getElementById('resultado').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
